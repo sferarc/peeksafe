@@ -9,11 +9,11 @@ auditConfig:
   ignoreGhsas: []
 
 catalog:
-  '@biomejs/biome': 2.6.11
+  '@biomejs/biome': 2.6.12
   # Held at the oldest Node in `engines` so the types cannot offer an API that a
   # supported runtime lacks. Move it when `engines.node` moves.
   '@types/node': 22.20.5
-  knip: 6.57.0
+  knip: 6.59.0
   lefthook: 2.3.3
   typescript: 7.1.2
   vitest: 5.1.2
