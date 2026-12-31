@@ -8,6 +8,13 @@ All notable changes to this project are documented here. The format follows
 
 ### Fixed
 
+- `toBaselineMap`, `baselineNullRate`, the cluster functions (`groupByCluster`, `clusterRobustMean`,
+  `randomEffectsMean`, `clusteredEffect`, `iidMean`, `compareEstimators`, `clusterKeyDiagnostic`,
+  `caseFamily`, `clusterKey`), `expectedSequentialSamples`, `affordabilityGrid`, `costShares`,
+  `typicalObservationsPerCase`, `hash32`, `betaCredibleInterval`, `betaMassBetween`, `bhCorrect`,
+  `ebhCorrect` and `sprtDecision` threw a bare `TypeError` on a missing list, entry or options object.
+  Each now refuses with `PEEKSAFE_E_CONFIG` and a hint naming the expected shape, and a test calls every
+  function export with no arguments to keep it so.
 - `gate` read each case's `id` before checking the list was there, so an undefined or null `cases`, or an
   undefined entry in a list built by looking cases up by id, threw a bare `TypeError`. It now refuses both
   with `PEEKSAFE_E_CONFIG`, and names the position of a missing entry in `detail.index`.

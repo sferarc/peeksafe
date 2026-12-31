@@ -52,6 +52,7 @@ import {
   toBaselineMap,
   universalTwoSampleLogE,
 } from "../src/index.js";
+import { expectedSettlePairs, expectedStopRuns } from "../src/plan.js";
 
 describe("every runtime export", () => {
   it("is named in at least one test file", () => {
@@ -699,5 +700,73 @@ describe("defaults and the suite summary", () => {
     const cmp = compareEstimators(clusteredEffect(obs));
     expect(Number.isFinite(cmp.seRatio)).toBe(true);
     expect(cmp.agree).toBe(true);
+  });
+});
+
+describe("every function export refuses a missing argument", () => {
+  const fns = (Object.entries(peeksafe) as Array<[string, unknown]>).filter(
+    (e): e is [string, (...a: unknown[]) => unknown] => typeof e[1] === "function",
+  );
+  // Classes and other constructors are not entry points; the rest must refuse in a code, never a TypeError.
+  const entryPoints = fns.filter(([, f]) => !/^class\s/.test(Function.prototype.toString.call(f)));
+
+  it("throws PeeksafeError, not a bare TypeError, when called with nothing", () => {
+    const crashed: string[] = [];
+    for (const [name, fn] of entryPoints) {
+      try {
+        fn();
+      } catch (e) {
+        if (!(e instanceof PeeksafeError)) crashed.push(`${name}: ${String(e)}`);
+      }
+    }
+    expect(crashed).toEqual([]);
+  });
+
+  it("throws PeeksafeError for a list or entry that is undefined", () => {
+    const calls: Array<[string, () => unknown]> = [
+      ["toBaselineMap", () => peeksafe.toBaselineMap(undefined as never)],
+      ["toBaselineMap entry", () => peeksafe.toBaselineMap([undefined as never])],
+      ["baselineNullRate", () => peeksafe.baselineNullRate(undefined as never)],
+      ["clusteredEffect", () => peeksafe.clusteredEffect(undefined as never)],
+      ["clusteredEffect entry", () => peeksafe.clusteredEffect([undefined as never])],
+      ["clusterRobustMean", () => peeksafe.clusterRobustMean(undefined as never)],
+      ["randomEffectsMean", () => peeksafe.randomEffectsMean(undefined as never)],
+      ["groupByCluster", () => peeksafe.groupByCluster(undefined as never)],
+      ["iidMean", () => peeksafe.iidMean(undefined as never)],
+      ["compareEstimators", () => peeksafe.compareEstimators(undefined as never)],
+      ["clusterKeyDiagnostic", () => peeksafe.clusterKeyDiagnostic(undefined as never, [])],
+      [
+        "clusterKeyDiagnostic fallback",
+        () => peeksafe.clusterKeyDiagnostic([], undefined as never),
+      ],
+      ["caseFamily", () => peeksafe.caseFamily(undefined as never)],
+      ["clusterKey", () => peeksafe.clusterKey(undefined as never)],
+      [
+        "expectedSequentialSamples",
+        () => peeksafe.expectedSequentialSamples(undefined as never, new Map(), DEFAULT_PLAN),
+      ],
+      [
+        "expectedSequentialSamples entry",
+        () => peeksafe.expectedSequentialSamples([undefined as never], new Map(), DEFAULT_PLAN),
+      ],
+      ["affordabilityGrid", () => peeksafe.affordabilityGrid(0.8, 60, undefined as never, 100)],
+    ];
+    for (const [name, call] of calls) {
+      expect(call, name).toThrow(PeeksafeError);
+      try {
+        call();
+      } catch (e) {
+        expect((e as PeeksafeError).code, name).toBe("PEEKSAFE_E_CONFIG");
+        expect((e as PeeksafeError).hint, name).toBeTruthy();
+      }
+    }
+  });
+
+  it("refuses a non-finite or out-of-range rate rather than memoising the NaN", () => {
+    const b = { caseId: "a", successes: 50, trials: 60 };
+    for (const rate of [Number.NaN, -0.1, 1.5]) {
+      expect(() => expectedStopRuns(b, rate, 10, DEFAULT_PLAN)).toThrow(PeeksafeError);
+      expect(() => expectedSettlePairs(rate, 0.3, 0.1, 10, DEFAULT_PLAN)).toThrow(PeeksafeError);
+    }
   });
 });
