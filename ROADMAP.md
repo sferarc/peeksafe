@@ -34,9 +34,9 @@ takes ([#105](https://github.com/sferarc/peeksafe/issues/105) for `makePlan`,
 takes, as the bill does, instead of Wald's SPRT number: `expectedSequentialSamples` ([#115](https://github.com/sferarc/peeksafe/issues/115))
 and `typicalObservationsPerCase` ([#116](https://github.com/sferarc/peeksafe/issues/116)).
 
-## 3. Adoption path (agent work done)
+## 3. Adoption path (done)
 
-Tracking: [#145](https://github.com/sferarc/peeksafe/issues/145).
+Tracking: [#145](https://github.com/sferarc/peeksafe/issues/145), closed on 2026-11-10 when peeksafe went to maintenance only (owner scope decision of 2026-11-07).
 
 The path from reading the README to gating an existing eval suite. Done:
 [#144](https://github.com/sferarc/peeksafe/issues/144), tested recipes in `docs/recipes.md` that turn
@@ -47,9 +47,9 @@ on the npm listing. Waiting on the owner: [#143](https://github.com/sferarc/peek
 public launch post, and [sferarc/hq#890](https://github.com/sferarc/hq/issues/890), staying free and
 linking GitHub Sponsors.
 
-## 4. Findable and usable by agents (agent work done)
+## 4. Findable and usable by agents (done)
 
-Tracking: [#150](https://github.com/sferarc/peeksafe/issues/150).
+Tracking: [#150](https://github.com/sferarc/peeksafe/issues/150), closed on 2026-11-10 with phase 3.
 
 Done: [#148](https://github.com/sferarc/peeksafe/issues/148), the `peeksafe-gate` agent skill,
 [#149](https://github.com/sferarc/peeksafe/issues/149), a gate result that survives `JSON.stringify`
