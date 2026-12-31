@@ -74,7 +74,7 @@
  * tests assert.
  */
 
-import { PeeksafeError } from "./errors.js";
+import { PeeksafeError, requireArray, requireObject } from "./errors.js";
 import { type Interval, normalQuantile, tQuantile } from "./stats.js";
 
 /* ────────────────────────── the clustering key ───────────────────────── */
@@ -88,6 +88,7 @@ import { type Interval, normalQuantile, tQuantile } from "./stats.js";
  * degenerate case: an unexpanded case file shares its template with nobody.
  */
 export function caseFamily(caseId: string): string {
+  requireString(caseId, "the case id", "caseFamily");
   const i = caseId.indexOf("#");
   return i < 0 ? caseId : caseId.slice(0, i);
 }
@@ -107,11 +108,25 @@ export function caseFamily(caseId: string): string {
  * to know is to look at the ICC the declared grouping actually exhibits.
  */
 export const clusterKey = (c: { id: string; cluster?: string }): string => {
+  requireObject(c, "the case", "clusterKey", "pass { id, cluster? }");
   // Trimmed, so `cluster: "  "` is not a distinct family that silently merges
   // every case that has one. An all-whitespace key is no key.
   const declared = c.cluster?.trim();
   return declared ? declared : caseFamily(c.id);
 };
+
+function requireString(v: unknown, name: string, where: string): void {
+  if (typeof v !== "string") {
+    throw new PeeksafeError(
+      "PEEKSAFE_E_CONFIG",
+      `${where}: ${name} must be a string, got ${String(v)}`,
+      {
+        detail: { where },
+        hint: "pass the case id as a string such as 'file#variant'",
+      },
+    );
+  }
+}
 
 export interface ClusterObservation {
   /** the family this observation belongs to */
@@ -139,8 +154,10 @@ export function groupByCluster(obs: ClusterObservation[]): Map<string, number[]>
 }
 
 function group(obs: ClusterObservation[], where: string): Map<string, number[]> {
+  requireArray(obs, "the observation list", where, "pass an array of { cluster, value }");
   const m = new Map<string, number[]>();
   for (const o of obs) {
+    requireObject(o, "an observation", where, "pass { cluster, value } for every entry");
     if (!Number.isFinite(o.value)) {
       throw new PeeksafeError(
         "PEEKSAFE_E_STAT_DOMAIN",
@@ -192,6 +209,7 @@ export interface ClusteredMean extends Interval {
 /** The naive iid interval, kept so the two can be printed side by side. */
 export function iidMean(values: number[], level = 0.95): Interval {
   requireLevel(level, "iidMean");
+  requireArray(values, "the value list", "iidMean", "pass an array of numbers");
   // groupByCluster refused these for the other estimators, so the same data was an error there and a NaN interval here.
   for (let i = 0; i < values.length; i++) {
     if (!Number.isFinite(values[i])) {
@@ -591,6 +609,24 @@ export function compareEstimators(e: ClusteredEffect): {
   seRatio: number;
   note: string;
 } {
+  requireObject(
+    e,
+    "the clustered effect",
+    "compareEstimators",
+    "pass the result of clusteredEffect",
+  );
+  requireObject(
+    e.cr2,
+    "the cr2 estimate",
+    "compareEstimators",
+    "pass the result of clusteredEffect",
+  );
+  requireObject(
+    e.randomEffects,
+    "the random-effects estimate",
+    "compareEstimators",
+    "pass the result of clusteredEffect",
+  );
   if (e.cr2.degenerate || e.randomEffects.degenerate) {
     return { agree: true, seRatio: 1, note: e.cr2.degenerate ?? e.randomEffects.degenerate ?? "" };
   }
@@ -737,6 +773,9 @@ export function clusterKeyDiagnostic(
   declared: ClusterObservation[],
   fallback: ClusterObservation[],
 ): ClusterKeyDiagnostic {
+  const shape = "pass an array of { cluster, value }";
+  requireArray(declared, "the declared grouping", "clusterKeyDiagnostic", shape);
+  requireArray(fallback, "the fallback grouping", "clusterKeyDiagnostic", shape);
   if (declared.length !== fallback.length) {
     throw new PeeksafeError(
       "PEEKSAFE_E_STAT_DOMAIN",

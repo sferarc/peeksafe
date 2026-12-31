@@ -361,6 +361,7 @@ export function typicalObservationsPerCase(
   cases: number,
 ): number {
   const where = "typicalObservationsPerCase";
+  requireObject(cfg, "the frontier config", where, "pass DEFAULT_FRONTIER or a FrontierConfig");
   // `makePlan` reaches this quantile through `baselineNullRate`, which refuses one outside (0,1), so the frontier refuses it too.
   requireOpenProbability(cfg.nullQuantile, "nullQuantile", where);
   requireTrialGrid(cfg, where);
@@ -840,6 +841,12 @@ export function costShares(
   p: FrontierPoint,
   basis: FrontierBasis = "typical",
 ): { screen: number; test: number; baseline: number } {
+  requireObject(
+    p,
+    "the frontier point",
+    "costShares",
+    "pass a point from enumerateFrontier or evaluatePoint",
+  );
   // A lookup and a refusal, for the same reason `evaluatePoint` uses one: this
   // was a `?:` chain with `p.typical` on the else branch, so any basis it did
   // not recognise was reported as the typical bill. `FrontierPoint` names the

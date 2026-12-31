@@ -22,8 +22,10 @@
  */
 import {
   PeeksafeError,
+  requireArray,
   requireCounts,
   requireErrorRates,
+  requireObject,
   requireOpenProbability,
   requirePairedCounts,
   requireProbability,
@@ -449,6 +451,7 @@ export function tQuantile(p: number, df: number): number {
 
 // A posterior built by hand reached betaQuantile or ibeta unchecked and was refused in their name.
 function requirePosteriorShape(post: BetaPosterior, where: string): void {
+  requireObject(post, "the posterior", where, "pass the result of betaPosterior");
   if (
     !(post.alpha > 0) ||
     !(post.beta > 0) ||
@@ -634,6 +637,7 @@ export interface SprtOpts {
  * obviously fine (or obviously broken) stops consuming samples immediately.
  */
 export function sprtDecision(opts: SprtOpts): SprtResult {
+  requireObject(opts, "the options", "sprtDecision", "pass { successes, trials, p0, p1 }");
   const { successes: s, trials: n, p0, p1 } = opts;
   requireCounts(s, n, "sprtDecision");
   requireProbability(p0, "p0", "sprtDecision");
@@ -803,6 +807,7 @@ export interface BhResult {
  * a green suite stays green.
  */
 export function bhCorrect(pvalues: number[], q = 0.05): BhResult {
+  requireArray(pvalues, "the p-value list", "bhCorrect", "pass an array of p-values");
   // A NaN here does not throw, it silently corrupts the sort and therefore the
   // whole step-up, so it is caught rather than propagated.
   for (let i = 0; i < pvalues.length; i++) {
@@ -1005,6 +1010,7 @@ export interface EbhResult {
 }
 
 export function ebhCorrect(evalues: number[], q = 0.05): EbhResult {
+  requireArray(evalues, "the e-value list", "ebhCorrect", "pass an array of e-values");
   for (let i = 0; i < evalues.length; i++) {
     const e = evalues[i]!;
     if (!Number.isFinite(e) || e < 0) {

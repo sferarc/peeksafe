@@ -13,7 +13,13 @@
  * undefined` explicitly and refuses to invent one.
  */
 
-import { PeeksafeError, requireCounts, requireOpenProbability } from "./errors.js";
+import {
+  PeeksafeError,
+  requireArray,
+  requireCounts,
+  requireObject,
+  requireOpenProbability,
+} from "./errors.js";
 import { betaQuantile } from "./stats.js";
 
 /** One case's recorded reference performance. */
@@ -46,6 +52,12 @@ export interface CaseRef {
  * `q` is that quantile. Lower is more conservative.
  */
 export function baselineNullRate(b: BaselineStat, q = 0.25): number {
+  requireObject(
+    b,
+    "the baseline",
+    "baselineNullRate",
+    "pass { caseId, successes, trials }, or skip the case when it has no baseline",
+  );
   requireCounts(b.successes, b.trials, "baselineNullRate");
   requireOpenProbability(q, "q", "baselineNullRate");
   return betaQuantile(1 + b.successes, 1 + b.trials - b.successes, q);
@@ -53,8 +65,20 @@ export function baselineNullRate(b: BaselineStat, q = 0.25): number {
 
 /** Index a list of baselines by case id, rejecting duplicates rather than merging them. */
 export function toBaselineMap(stats: readonly BaselineStat[]): Map<string, BaselineStat> {
+  requireArray(
+    stats,
+    "the baseline list",
+    "toBaselineMap",
+    "pass an array of { caseId, successes, trials }",
+  );
   const m = new Map<string, BaselineStat>();
   for (const b of stats) {
+    requireObject(
+      b,
+      "a baseline entry",
+      "toBaselineMap",
+      "pass { caseId, successes, trials } for every entry",
+    );
     if (m.has(b.caseId)) {
       throw new PeeksafeError(
         "PEEKSAFE_E_CASE_DUPLICATE",
