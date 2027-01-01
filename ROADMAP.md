@@ -43,9 +43,7 @@ The path from reading the README to gating an existing eval suite. Done:
 promptfoo, Vitest and JSON lines results into the counts `gate` takes,
 [#141](https://github.com/sferarc/peeksafe/issues/141), an audience line and a contents list at the top
 of the README, and [#142](https://github.com/sferarc/peeksafe/issues/142), eval and CI gating keywords
-on the npm listing. Waiting on the owner: [#143](https://github.com/sferarc/peeksafe/issues/143), a
-public launch post, and [sferarc/hq#890](https://github.com/sferarc/hq/issues/890), staying free and
-linking GitHub Sponsors.
+on the npm listing.
 
 ## 4. Findable and usable by agents (done)
 
@@ -56,8 +54,12 @@ Done: [#148](https://github.com/sferarc/peeksafe/issues/148), the `peeksafe-gate
 through `gateReport`, [#146](https://github.com/sferarc/peeksafe/issues/146) and
 [#156](https://github.com/sferarc/peeksafe/issues/156), a `context7.json` and the Context7 entry
 `/sferarc/peeksafe`, and [#147](https://github.com/sferarc/peeksafe/issues/147), an `AGENTS.md` for
-agents other than Claude Code. `0.4.0`, published on 2026-11-05, carries this work to npm. The last
-child is the launch decision in [#143](https://github.com/sferarc/peeksafe/issues/143).
+agents other than Claude Code. `0.4.0`, published on 2026-11-05, carries this work to npm.
+
+## Waiting on the owner
+
+[#143](https://github.com/sferarc/peeksafe/issues/143), a public launch post, and
+[sferarc/hq#890](https://github.com/sferarc/hq/issues/890), staying free and linking GitHub Sponsors.
 
 ## Not planned
 

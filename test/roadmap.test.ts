@@ -16,4 +16,9 @@ describe("ROADMAP.md", () => {
   it("does not describe a phase as agent work done", () => {
     expect(roadmap).not.toMatch(/agent work done/i);
   });
+
+  it("does not link the open launch decision from a phase marked done", () => {
+    const inPhases = roadmap.split(/^## Waiting on the owner/m)[0];
+    expect(inPhases).not.toMatch(/issues\/143\)/);
+  });
 });
