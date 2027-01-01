@@ -35,11 +35,13 @@
 import type { BaselineStat, CaseRef } from "./baseline.js";
 import {
   PeeksafeError,
+  requireArray,
   requireCounts,
   requireErrorRates,
   requireObject,
   requireOpenProbability,
   requireProbability,
+  requireRate,
   requireRunCeiling,
   requireTrialGrid,
   requireUniqueCaseIds,
@@ -507,6 +509,22 @@ export function expectedSequentialSamples(
   trueRate: (caseId: string, b: BaselineStat) => number = (_id, b) =>
     b.trials > 0 ? b.successes / b.trials : 0,
 ): { samples: number; perCase: Map<string, number> } {
+  requireArray(cases, "the case list", "expectedSequentialSamples", "pass an array of { id }");
+  requireObject(
+    baseline,
+    "the baseline map",
+    "expectedSequentialSamples",
+    "pass toBaselineMap(stats)",
+  );
+  requireObject(
+    cfg,
+    "the plan config",
+    "expectedSequentialSamples",
+    "pass DEFAULT_PLAN or a PlanConfig",
+  );
+  for (const c of cases) {
+    requireObject(c, "a case", "expectedSequentialSamples", "pass { id } for every case");
+  }
   requireTrialGrid(cfg, "expectedSequentialSamples");
   // Checked here so a bad value is refused under this name, not under the stopping rule's.
   requireOpenProbability(cfg.mde, "mde", "expectedSequentialSamples");
@@ -561,6 +579,8 @@ export function expectedSettlePairs(
   suiteSize: number,
   cfg: TrialGrid & Pick<PlanConfig, "fdr" | "futilityConfidence">,
 ): number {
+  requireObject(cfg, "the plan config", "expectedSettlePairs", "pass DEFAULT_PLAN or a PlanConfig");
+  requireRate(rate, "rate", "expectedSettlePairs");
   const key = [
     rate,
     rho,
@@ -652,6 +672,9 @@ export function expectedStopRuns(
   suiteSize: number,
   cfg: TrialGrid & Pick<PlanConfig, "mde" | "fdr" | "futilityConfidence">,
 ): number {
+  requireObject(baseline, "the baseline", "expectedStopRuns", "pass { caseId, successes, trials }");
+  requireObject(cfg, "the plan config", "expectedStopRuns", "pass DEFAULT_PLAN or a PlanConfig");
+  requireRate(rate, "rate", "expectedStopRuns");
   const key = [
     baseline.successes,
     baseline.trials,
@@ -1013,6 +1036,9 @@ export function affordabilityGrid(
   caseCounts: number[] = [20, 50, 100, 200],
   mdes: number[] = [0.1, 0.15, 0.25, 0.35],
 ): AffordabilityCell[] {
+  requireObject(cfg, "the plan config", "affordabilityGrid", "pass DEFAULT_PLAN or a PlanConfig");
+  requireArray(caseCounts, "caseCounts", "affordabilityGrid", "pass an array of positive integers");
+  requireArray(mdes, "mdes", "affordabilityGrid", "pass an array of effect sizes in (0,1)");
   requireProbability(baselineRate, "baselineRate", "affordabilityGrid");
   requireErrorRates(cfg.alpha, cfg.beta, "affordabilityGrid");
   // `makePlan` refuses it, so one options object must not price here and fail there.

@@ -66,6 +66,12 @@ function mix32(x: number): number {
 
 /** FNV-1a. Used to derive an independent seed per named stream. */
 export function hash32(s: string): number {
+  if (typeof s !== "string") {
+    throw new PeeksafeError("PEEKSAFE_E_CONFIG", `hash32: s must be a string, got ${String(s)}`, {
+      detail: { where: "hash32" },
+      hint: "pass the string to hash",
+    });
+  }
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
     h ^= s.charCodeAt(i);

@@ -303,3 +303,33 @@ export function requireObject(
     );
   }
 }
+
+/** A missing list crashed as a TypeError on its first iteration, past every check that names a code. */
+export function requireArray(
+  v: unknown,
+  name: string,
+  where: string,
+  hint: string,
+  detail: Record<string, unknown> = {},
+): void {
+  if (!Array.isArray(v)) {
+    throw new PeeksafeError(
+      "PEEKSAFE_E_CONFIG",
+      v == null
+        ? `${where}: ${name} is missing, got ${String(v)}`
+        : `${where}: ${name} must be an array, got a ${typeof v}`,
+      { detail: { where, ...detail }, hint },
+    );
+  }
+}
+
+/** A rate that must be a finite number in [0,1]; a NaN here was memoised as the answer. */
+export function requireRate(rate: number, name: string, where: string): void {
+  if (!Number.isFinite(rate) || rate < 0 || rate > 1) {
+    throw new PeeksafeError(
+      "PEEKSAFE_E_CONFIG",
+      `${where}: ${name} must be a finite number in [0,1], got ${rate}`,
+      { detail: { [name]: rate, where }, hint: `pass ${name} as a pass rate such as 0.85` },
+    );
+  }
+}
