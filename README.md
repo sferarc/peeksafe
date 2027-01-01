@@ -464,6 +464,7 @@ A gate that fails open is worse than no gate, because it produces a green check 
 | two cases sharing an id | `PEEKSAFE_E_CASE_DUPLICATE` |
 | `fdr` or `mde` outside `(0, 1)` | `PEEKSAFE_E_STAT_DOMAIN` |
 | `altConcentration` above 16 with the default statistic | `PEEKSAFE_E_CONFIG` |
+| `makePlan` with no cases to plan for | `PEEKSAFE_E_SUITE_EMPTY` |
 
 The first one is the one that matters. The prototype this library came from treated a missing baseline as `0/0`, whose Beta(1,1) posterior median is 0.5, and gated the case against a null of "this case passes half the time". It reported a verdict of PASS and a suite-level improvement of +87.5 points, measured against nothing at all.
 
