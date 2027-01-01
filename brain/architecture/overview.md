@@ -28,4 +28,4 @@ Errors are `PeeksafeError` with a `PEEKSAFE_E_*` code (`src/errors.ts`). Randomn
 
 ## Error codes
 
-`PeeksafeErrorCode` in `src/errors.ts` lists exactly the codes `src/` throws: `PEEKSAFE_E_CONFIG`, `PEEKSAFE_E_CASE_DUPLICATE`, `PEEKSAFE_E_SUITE_EMPTY`, `PEEKSAFE_E_BASELINE_MISSING` and `PEEKSAFE_E_STAT_DOMAIN`. The prototype's store, harness and runner codes were removed before the first release, and `test/exports.test.ts` fails if a listed code has no `new PeeksafeError('<code>'` in `src/`. Adding a code means throwing it.
+`PeeksafeErrorCode` in `src/errors.ts` lists exactly the codes `src/` throws: `PEEKSAFE_E_CONFIG`, `PEEKSAFE_E_CASE_DUPLICATE`, `PEEKSAFE_E_SUITE_EMPTY`, `PEEKSAFE_E_BASELINE_MISSING` and `PEEKSAFE_E_STAT_DOMAIN`. The prototype's store, harness and runner codes were removed before the first release, and `test/exports.test.ts` fails if a listed code has no `new PeeksafeError('<code>'` in `src/`. Adding a code means throwing it. It also means a row in the README table under "What it refuses to do": `test/readme.test.ts` fails if the table misses a declared code or names one the type does not declare (#200).

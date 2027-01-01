@@ -576,6 +576,7 @@ describe("README: what it refuses to do", () => {
       "PEEKSAFE_E_STAT_DOMAIN",
       () => gate([{ id: "a", successes: 1, trials: 2, baseline: ok }], { mde: 1 }),
     ],
+    ["PEEKSAFE_E_SUITE_EMPTY", () => makePlan([], new Map())],
   ];
 
   for (const [code, fn] of cases) {
@@ -597,6 +598,19 @@ describe("README: what it refuses to do", () => {
     ]);
     expect(r.newCases).toEqual(["b"]);
     expect(r.cases.map((c) => c.id)).toEqual(["a"]);
+  });
+
+  it("lists every PeeksafeErrorCode in the table, and no other code", () => {
+    const readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+    const errors = readFileSync(new URL("../src/errors.ts", import.meta.url), "utf8");
+    const union = errors.match(/export type PeeksafeErrorCode =([^;]+);/)?.[1] ?? "";
+    const declared = new Set([...union.matchAll(/"(PEEKSAFE_E_\w+)"/g)].map(([, c]) => c));
+    const section = readme.split("## What it refuses to do")[1]?.split("\n## ")[0] ?? "";
+    const tabled = new Set(
+      [...section.matchAll(/^\|.*`(PEEKSAFE_E_\w+)` \|$/gm)].map(([, c]) => c),
+    );
+    expect(declared.size).toBeGreaterThan(0);
+    expect([...tabled].sort()).toEqual([...declared].sort());
   });
 });
 
